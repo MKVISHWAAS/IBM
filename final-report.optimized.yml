@@ -1,0 +1,130 @@
+name: Full Stack Application CI/CD
+'on':
+- push
+- pull_request
+jobs:
+  install-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+  lint-code:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: lint
+      run: npm run lint
+    needs:
+    - install-dependencies
+  format-check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: test
+      run: npm run format:check
+    needs:
+    - install-dependencies
+  unit-tests:
+    runs-on: ubuntu-latest-4-cores
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: test
+      run: npm test
+    needs:
+    - install-dependencies
+  integration-tests:
+    runs-on: ubuntu-latest-4-cores
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: test
+      run: npm run test:integration
+    needs:
+    - install-dependencies
+  e2e-tests:
+    runs-on: ubuntu-latest-4-cores
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: test
+      run: npm run test:e2e
+    needs:
+    - install-dependencies
+  deploy-staging:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: deploy
+      run: echo "Deploying to staging environment..."
+    - name: deploy
+      run: npm run deploy:staging
+    needs:
+    - build-application
+  deploy-production:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: deploy
+      run: echo "Deploying to production environment..."
+    - name: deploy
+      run: npm run deploy:production
+    needs:
+    - deploy-staging
+  build-application:
+    runs-on: ubuntu-latest-4-cores
+    steps:
+    - uses: actions/checkout@v3
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache
+        key: ${{ runner.os }}-cache-${{ hashFiles('**/lockfile') }}
+    - name: install
+      run: npm install
+    - name: build
+      run: npm run build
+    needs:
+    - lint-code
+    - format-check
+    - unit-tests
+    - integration-tests
+    - e2e-tests

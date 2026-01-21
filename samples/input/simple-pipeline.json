@@ -1,0 +1,99 @@
+{
+  "pipeline": {
+    "name": "Simple Web Application Pipeline",
+    "description": "Basic CI/CD pipeline for a web application",
+    "stages": [
+      {
+        "name": "development",
+        "order": 1
+      },
+      {
+        "name": "test",
+        "order": 2
+      },
+      {
+        "name": "build",
+        "order": 3
+      },
+      {
+        "name": "deploy",
+        "order": 4
+      }
+    ],
+    "jobs": [
+      {
+        "name": "install-dependencies",
+        "stage": "development",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm install"
+        ],
+        "dependencies": [],
+        "cache_enabled": false
+      },
+      {
+        "name": "lint-code",
+        "stage": "development",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm run lint",
+          "npm run format:check"
+        ],
+        "dependencies": ["install-dependencies"],
+        "cache_enabled": false
+      },
+      {
+        "name": "unit-tests",
+        "stage": "test",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm test",
+          "npm run test:coverage"
+        ],
+        "dependencies": ["install-dependencies"],
+        "cache_enabled": false
+      },
+      {
+        "name": "integration-tests",
+        "stage": "test",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm run test:integration"
+        ],
+        "dependencies": ["install-dependencies"],
+        "cache_enabled": false
+      },
+      {
+        "name": "build-application",
+        "stage": "build",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm run build",
+          "npm run bundle"
+        ],
+        "dependencies": ["lint-code", "unit-tests", "integration-tests"],
+        "cache_enabled": false
+      },
+      {
+        "name": "deploy-staging",
+        "stage": "deploy",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm run deploy:staging"
+        ],
+        "dependencies": ["build-application"],
+        "cache_enabled": false
+      },
+      {
+        "name": "deploy-production",
+        "stage": "deploy",
+        "runner": "ubuntu-latest",
+        "commands": [
+          "npm run deploy:production"
+        ],
+        "dependencies": ["deploy-staging"],
+        "cache_enabled": false
+      }
+    ]
+  }
+}

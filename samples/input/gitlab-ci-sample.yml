@@ -1,0 +1,168 @@
+stages:
+  - development
+  - test
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "18"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+# Development Stage
+install:
+  stage: development
+  image: node:${NODE_VERSION}
+  script:
+    - npm ci
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+lint:
+  stage: development
+  image: node:${NODE_VERSION}
+  needs: ["install"]
+  script:
+    - npm run lint
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+code-quality:
+  stage: development
+  image: node:${NODE_VERSION}
+  needs: ["install"]
+  script:
+    - npm run format:check
+    - npm run type-check
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+# Test Stage
+unit-tests:
+  stage: test
+  image: node:${NODE_VERSION}
+  needs: ["install"]
+  script:
+    - npm run test:unit
+    - npm run test:coverage
+  coverage: '/Lines\s*:\s*(\d+\.\d+)%/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+integration-tests:
+  stage: test
+  image: node:${NODE_VERSION}
+  needs: ["install"]
+  services:
+    - postgres:14
+    - redis:7
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: test_user
+    POSTGRES_PASSWORD: test_password
+  script:
+    - npm run test:integration
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+e2e-tests:
+  stage: test
+  image: node:${NODE_VERSION}
+  needs: ["install"]
+  script:
+    - npm run test:e2e
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+# Build Stage
+build:
+  stage: build
+  image: node:${NODE_VERSION}
+  needs:
+    - job: lint
+    - job: code-quality
+    - job: unit-tests
+    - job: integration-tests
+    - job: e2e-tests
+  script:
+    - npm run build
+    - npm run bundle
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+    policy: pull
+
+# Deploy Stage
+deploy-staging:
+  stage: deploy
+  image: node:${NODE_VERSION}
+  needs: ["build"]
+  environment:
+    name: staging
+    url: https://staging.example.com
+  script:
+    - echo "Deploying to staging environment..."
+    - npm run deploy:staging
+  only:
+    - develop
+    - main
+
+deploy-production:
+  stage: deploy
+  image: node:${NODE_VERSION}
+  needs: ["deploy-staging"]
+  environment:
+    name: production
+    url: https://example.com
+  script:
+    - echo "Deploying to production environment..."
+    - npm run deploy:production
+  only:
+    - main
+  when: manual
+
+# Made with Bob

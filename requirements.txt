@@ -1,0 +1,30 @@
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ============================================================
+2026-01-21 12:45:41 - cicd-optimizer - INFO - CI/CD Pipeline Optimizer
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ============================================================
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Reading configuration from: examples/sample-github-workflow.yml
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Parsing pipeline configuration...
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Parsed pipeline: CI/CD Pipeline
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Format: unknown
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Stages: 2
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Jobs: 4
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Estimating job durations...
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Total estimated duration: 67.6 minutes
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Analyzing optimization opportunities...
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Starting optimization analysis...
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Running Parallelization analyzer...
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Found 1 parallelization opportunities
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Running Caching analyzer...
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Found 6 caching opportunities
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Running Resource Allocation analyzer...
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Found 3 resource allocation opportunities
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Found 10 optimization opportunities
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Optimization complete. Potential savings: 51.7 min (76.4%)
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Found 10 optimization opportunities
+2026-01-21 12:45:41 - cicd-optimizer - INFO -   Potential savings: 51.7 minutes (76.4%)
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Generating optimization report...
+2026-01-21 12:45:41 - cicd-optimizer - INFO - Report saved to examples/final-test-report.md
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ============================================================
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ✓ Optimization analysis complete!
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ✓ Report saved to: examples/final-test-report.md
+2026-01-21 12:45:41 - cicd-optimizer - INFO - ============================================================
+
